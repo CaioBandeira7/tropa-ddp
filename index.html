@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prêmios de Natal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -662,7 +663,7 @@ function render(){
   kStops.forEach(f=>f());kStops=[];
   app.innerHTML=h;
   const kw=app.querySelectorAll(".kres .stg");
-  if(kw.length&&kq>=0&&kq<cats.length){const w=tally(cats[kq].id).filter(x=>x.pos===1);kw.forEach((st,i)=>{st.insertAdjacentHTML("beforeend",CROWN);kStops.push(playChibi(st,w[i].id,w.length>1))});
+  if(kw.length&&kCur()){const w=tally(kCur().id).filter(x=>x.pos===1);kw.forEach((st,i)=>{st.insertAdjacentHTML("beforeend",CROWN);kStops.push(playChibi(st,w[i].id,w.length>1))});
     if(kConf!==kq){kConf=kq;confetti(document.body);fanfare()}}
   const slot=document.getElementById("creatorSlot");
   if(slot){slot.replaceWith(creator());syncCreator()}
@@ -897,12 +898,16 @@ document.addEventListener("visibilitychange",walkersTick);
 
 let vIdx=null,anim=false,needRender=false;
 function firstOpen(){const k=cats.findIndex(c=>!myVote(c.id));return k<0?cats.length:k}
-let kq=-1,kStart=0,kEnd=0,kDur=20,kAuto=true,kKey="",kBusy=-2,kStops=[],kConf=-9;
+let kq=-1,kStart=0,kEnd=0,kDur=20,kAuto=true,kKey="",kBusy=-2,kStops=[],kConf=-9,kId="",kNome="",kTotal=0;
+const VER=7;
+const kTot=()=>kTotal||cats.length;
+const kCur=()=>kId?{id:kId,nome:kNome||((cats.find(c=>c.id===kId)||{}).nome)||""}:cats[kq];
 const KC=["#AA293C","#1f5fa8","#c9971c","#2f8a5f"];
 function kPhase(){
   if(kq<0)return "lobby";
-  if(kq>=cats.length)return "fim";
-  const n=Date.now(),c=cats[kq];
+  if(kq>=kTot()&&kTot()>0)return "fim";
+  const c=kCur();if(!c)return "load";
+  const n=Date.now();
   if(n<kStart)return "intro";
   if(n<kEnd)return myVote(c.id)?"wait":"answer";
   return "timeup";
@@ -917,14 +922,15 @@ function viewVote(){
     <div class="klob">${P.map(([id],i)=>`<span style="animation-delay:${i*90}ms">${av(id)}</span>`).join("")}</div>
     <p class="kwait-t">Esperando o CB começar<b>.</b><b>.</b><b>.</b></p></section>`;
   if(ph==="fim")return `<section class="card kbox"><p class="kchip">Fim da votação</p><h2 class="kbig">Fim das perguntas!</h2><p class="sub">O CB pode abrir o ranking geral da Tropa DDP.</p><div class="klob">${P.map(([id],i)=>`<span style="animation-delay:${i*90}ms">${av(id)}</span>`).join("")}</div></section>`;
-  const c=cats[kq],cnt=kCount(c),mv=myVote(c.id);
-  const head=`<div class="khead"><span class="kchip">${kq+1}/${cats.length}</span>${ph==="intro"?"":kTimer()}<span class="kcnt"><b id="kC">${cnt}</b>/${NV} votaram</span></div>`;
+  if(ph==="load")return `<section class="card kbox"><p class="kchip">Sincronizando</p><h2 class="kbig" style="font-size:32px">Carregando a pergunta…</h2></section>`;
+  const c=kCur(),cnt=kCount(c),mv=myVote(c.id);
+  const head=`<div class="khead"><span class="kchip">${kq+1}/${kTot()}</span>${ph==="intro"?"":kTimer()}<span class="kcnt"><b id="kC">${cnt}</b>/${NV} votaram</span></div>`;
   if(ph==="intro")return `<section class="card kbox">${head}<div class="kintro"><p>Pergunta ${kq+1}</p><h2 class="kq">${esc(c.nome)}</h2><div class="k321" id="k321">${Math.max(1,Math.ceil((kStart-Date.now())/1000))}</div></div></section>`;
   if(ph==="answer")return `<section class="card kbox">${head}<h2 class="kq">${esc(c.nome)}</h2>
     <div class="kgrid">${P.map(([id],i)=>`<button class="kt" style="--kc:${KC[i%4]}" data-kv="${id}" data-cat="${esc(c.id)}">${av(id)}<span>${esc(nm(id))}</span></button>`).join("")}</div></section>`;
   if(ph==="wait")return `<section class="card kbox">${head}<h2 class="kq sm">${esc(c.nome)}</h2><div class="kdone"><div class="kpick">${av(mv)}</div><b>Voto enviado!</b><span>Você votou em ${esc(nm(mv))}</span><p class="kwait-t">Esperando a galera<b>.</b><b>.</b><b>.</b></p></div></section>`;
   const t=tally(c.id),wins=t.filter(x=>x.pos===1),tot=t.reduce((a,x)=>a+x.n,0);
-  const foot=`<p class="kwait-t">${kq+1<cats.length?"Próxima pergunta já já":"Essa foi a última!"}<b>.</b><b>.</b><b>.</b></p>`;
+  const foot=`<p class="kwait-t">${kq+1<kTot()?"Próxima pergunta já já":"Essa foi a última!"}<b>.</b><b>.</b><b>.</b></p>`;
   if(!wins.length)return `<section class="card kbox">${head}<h2 class="kq sm">${esc(c.nome)}</h2><div class="kdone up"><b>Ninguém votou!</b></div>${foot}</section>`;
   return `<section class="card kbox">${head}<h2 class="kq sm">${esc(c.nome)}</h2>
     <div class="kres"><div class="kwin">${wins.map(w=>esc(nm(w.id))).join(" e ")}</div><div class="kvt">${wins[0].n} de ${tot} voto${tot===1?"":"s"}${wins.length>1?" · empate":""}</div>
@@ -932,9 +938,10 @@ function viewVote(){
     ${wins.length===1&&SC[wins[0].id]?`<div class="shsay">“${esc(SC[wins[0].id].say)}”</div>`:""}
     ${podiumHTML(t)}<p class="kmine">${mv?`Seu voto: <b>${esc(nm(mv))}</b>`:"Você não votou nessa."}</p></div>${foot}</section>`;
 }
-function kSet(o){return db.doc(pth("config/jogo")).set(Object.assign({fase:"votacao",q:kq,qStart:kStart,qEnd:kEnd,qDur:kDur,t:Date.now()},o))}
+function kSet(o){const q=o.q!==undefined?o.q:kq,c=q>=0?cats[q]:null;
+  return db.doc(pth("config/jogo")).set(Object.assign({fase:"votacao",q,qStart:kStart,qEnd:kEnd,qDur:kDur,qId:c?c.id:(q===kq?kId:""),qNome:c?c.nome:(q===kq?kNome:""),qTotal:cats.length,v:VER,t:Date.now()},o))}
 function kNext(){const nq=kq+1;kBusy=nq;const n=Date.now();
-  if(nq>=cats.length)return safe(()=>kSet({q:cats.length}));
+  if(nq>=cats.length)return safe(()=>kSet({q:cats.length,qId:"",qNome:""}));
   return safe(()=>kSet({q:nq,qStart:n+3500,qEnd:n+3500+kDur*1000}))}
 setInterval(()=>{
   if(fase!=="votacao"||!me)return;
@@ -944,10 +951,11 @@ setInterval(()=>{
   if(ph==="intro"){const e=document.getElementById("k321");if(e){const v=String(Math.max(1,Math.ceil((kStart-n)/1000)));if(e.textContent!==v){e.textContent=v;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}}}
   const t=document.getElementById("kT");if(t){const r=Math.max(0,Math.ceil((kEnd-n)/1000)),f=Math.max(0,Math.min(1,(kEnd-n)/(kDur*1000)));t.querySelector("b").textContent=r;t.querySelector(".kf").style.strokeDashoffset=(100-f*100).toFixed(1);t.classList.toggle("hot",r<=5)}
   /* apresentador: encerra cedo se todo mundo votou e avança sozinho */
-  if(me===ADMIN&&db&&kq>=0&&kq<cats.length&&kAuto){
-    const c=cats[kq];
+  if(me===ADMIN&&db&&kq>=0&&kq<kTot()&&kAuto&&kCur()){
+    const c=kCur();
     if(ph!=="timeup"&&ph!=="intro"&&kCount(c)>=NV&&kBusy!==kq+.5){kBusy=kq+.5;safe(()=>kSet({qEnd:n}))}
     if(ph==="timeup"&&n>kEnd+11000&&kBusy!==kq+1)kNext();
+    if(ph==="load"&&kBusy!==kq+.25){kBusy=kq+.25}
   }
 },200);
 
@@ -985,9 +993,9 @@ function viewAdmin(){
   if(fase==="categorias")b=`<button class="btn gold wide" data-fase="votacao" ${cats.length?"":"disabled"}>Dar o play: abrir votação</button>`;
   else if(fase==="votacao"){const ph=kPhase();
     b=(kq<0?`<div class="kdur"><span>Tempo por pergunta</span>${[10,15,20,30].map(d=>`<button class="btn ${kDur===d?"gold":"ghost"}" data-kd="${d}">${d}s</button>`).join("")}</div><button class="btn gold wide" id="kStart" ${cats.length?"":"disabled"}>Começar a 1ª pergunta</button>`
-     :kq<cats.length?`${ph!=="timeup"?`<button class="btn ghost wide" id="kEndNow">Encerrar tempo agora</button>`:""}<button class="btn gold wide" id="kSkip">${kq+1<cats.length?"Próxima pergunta":"Finalizar votação"}</button><button class="btn ghost wide" id="kRedo">Refazer esta pergunta</button><button class="btn ghost wide" id="kPrev">Voltar uma pergunta</button><button class="btn ghost wide" id="kAuto">Avanço automático: ${kAuto?"ligado":"desligado"}</button>`
+     :kq<kTot()?`${ph!=="timeup"?`<button class="btn ghost wide" id="kEndNow">Encerrar tempo agora</button>`:""}<button class="btn gold wide" id="kSkip">${kq+1<kTot()?"Próxima pergunta":"Finalizar votação"}</button><button class="btn ghost wide" id="kRedo">Refazer esta pergunta</button><button class="btn ghost wide" id="kPrev">Voltar uma pergunta</button><button class="btn ghost wide" id="kAuto">Avanço automático: ${kAuto?"ligado":"desligado"}</button>`
      :"")
-    +`<button class="btn wide ${kq>=cats.length?"gold":"ghost"}" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`}
+    +`<button class="btn wide ${kq>=kTot()?"gold":"ghost"}" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`}
   else if(false)b=`<button class="btn wide gold" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`;
   else b=`<button class="btn ghost wide" data-fase="votacao">Reabrir votação</button>`;
   b+=`<button class="btn ghost wide" id="reset">${resetArm?"Toque de novo para apagar tudo":"Zerar tudo (novo jogo)"}</button>`;
@@ -1037,7 +1045,7 @@ document.addEventListener("click",e=>{
   if(t.id==="kSkip"&&me===ADMIN){kNext();return}
   if(t.id==="kPrev"&&me===ADMIN){const n=Date.now(),pq=Math.max(0,Math.min(kq,cats.length)-1);kBusy=pq;const cid=cats[pq]&&cats[pq].id;
     safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc(pth("votos/")+v.id).delete();await kSet({q:pq,qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
-  if(t.id==="kRedo"&&me===ADMIN){const n=Date.now(),cid=cats[kq]&&cats[kq].id;kBusy=kq;
+  if(t.id==="kRedo"&&me===ADMIN){const n=Date.now(),cid=kCur()&&kCur().id;kBusy=kq;
     safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc(pth("votos/")+v.id).delete();await kSet({qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
   if(t.id==="kAuto"){kAuto=!kAuto;render();return}
   if(t.dataset.alvo){if(anim)return;if(readOnly){noWrite();return}const cid=t.dataset.cat,alvo=t.dataset.alvo;
@@ -1045,7 +1053,7 @@ document.addEventListener("click",e=>{
     const pos=vIdx;
     if(myVote(cid)!==alvo)safe(()=>db.doc(pth("votos/")+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));
     anim=true;setTimeout(()=>{anim=false;if(vIdx===pos)goCard(vIdx+1,1);else render()},420);return}
-  if(t.dataset.fase&&me===ADMIN){const f=t.dataset.fase;safe(()=>db.doc(pth("config/jogo")).set(f==="resultado"?{fase:f,slide:0,t:Date.now()}:f==="votacao"?{fase:f,q:-1,qDur:kDur,t:Date.now()}:{fase:f,t:Date.now()}));return}
+  if(t.dataset.fase&&me===ADMIN){const f=t.dataset.fase;safe(()=>db.doc(pth("config/jogo")).set(f==="resultado"?{fase:f,slide:0,t:Date.now()}:f==="votacao"?{fase:f,q:-1,qDur:kDur,qTotal:cats.length,v:VER,t:Date.now()}:{fase:f,t:Date.now()}));return}
   if(t.id==="openShow"){showClosed=false;showKey="";render();return}
   if(t.id==="peek"){adminTab=adminTab==="peek"?"":"peek";render();return}
   if(t.id==="reset"&&me===ADMIN){
@@ -1069,7 +1077,9 @@ if(me)playIntro();
     if(nf!==fase&&ready&&me)phaseBanner(nf);
     if(nf==="resultado"&&(fase!=="resultado"||ns!==slide))showClosed=false;
     if(nf==="votacao"&&fase!=="votacao")vIdx=null;
-    const nq=d.q===undefined?-1:Number(d.q),nqs=Number(d.qStart)||0,nqe=Number(d.qEnd)||0,nqd=Number(d.qDur)||20;const kch=nq!==kq||nqs!==kStart||nqe!==kEnd||nqd!==kDur;kq=nq;kStart=nqs;kEnd=nqe;kDur=nqd;
+    if(Number(d.v)>VER){try{if(sessionStorage.getItem("natal_rl")!==String(d.v)){sessionStorage.setItem("natal_rl",String(d.v));location.reload();return}}catch(e){}}
+    const nq=d.q===undefined?-1:Number(d.q),nqs=Number(d.qStart)||0,nqe=Number(d.qEnd)||0,nqd=Number(d.qDur)||20,nid=String(d.qId||""),nnm=String(d.qNome||""),ntt=Number(d.qTotal)||0;
+    const kch=nq!==kq||nqs!==kStart||nqe!==kEnd||nqd!==kDur||nid!==kId||ntt!==kTotal;kq=nq;kStart=nqs;kEnd=nqe;kDur=nqd;kId=nid;kNome=nnm;kTotal=ntt;
     const ch=nf!==fase||ns!==slide||kch;fase=nf;slide=ns;if(!sn.metadata.fromCache)done();if(ch||!ready)render()};
   const sig=a=>a.map(x=>x.id+":"+JSON.stringify(x)).join("|");
   let catSig="",votSig="";
