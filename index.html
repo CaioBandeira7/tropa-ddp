@@ -527,8 +527,9 @@ main.wrap{max-width:1120px;padding-top:18px;padding-bottom:120px}
 const P_ALL=[["cb","CB"],["carol","Carol"],["estela","Stella"],["groba","Groba"],["isa","Isa"],["joaovitor","João Vitor"],["juliana","Juliana"],["sophya","Sophya"],["pepe","Pepe Demonge"],["tiago","Tiago"],["duda","Duda"]];
 const TESTERS=["cb","groba"];
 let TEST=false;try{TEST=localStorage.getItem("natal_test")==="1"&&TESTERS.includes(localStorage.getItem("natal_me"))}catch(e){}
-let P=TEST?P_ALL.filter(p=>TESTERS.includes(p[0])):P_ALL;
+let P=P_ALL;const NV=TEST?TESTERS.length:P_ALL.length;
 const pth=x=>TEST?"teste/sala/"+x:x;
+function testMsg(){const b=document.createElement("div");b.className="phb";b.innerHTML="<div><b>Modo teste</b><span>Aqui as categorias são as de verdade e não dá pra mudar. Só os votos e o Kahoot são de teste.</span></div>";document.body.appendChild(b);setTimeout(()=>b.remove(),2600)}
 function setTest(on){try{on?localStorage.setItem("natal_test","1"):localStorage.removeItem("natal_test")}catch(e){}location.reload()}
 const COL=["#d62839","#2f8a5f","#c27c0e","#1f6f8b","#8e3b8a","#b5462e","#2c7a6b","#5a5fc7","#a2365a","#3d7a2a","#c0562a"];
 const ADMIN="cb";
@@ -647,8 +648,8 @@ function render(){
   if(err)h+=`<div class="note warn">${esc(err)}</div>`;
   if(offline)h+=`<div class="note warn">Não deu pra conectar ao banco de dados. Confira a internet e recarregue a página.</div>`;
   else if(!ready)h+=`<div class="note">Conectando…</div>`;
-  if(TESTERS.includes(me))h+=TEST?`<div class="tbar on"><span><b>Modo teste</b> · só CB e Groba · nada aqui afeta o jogo de verdade</span><button class="btn ghost" id="tOff">Sair do teste</button></div>`
-    :`<div class="tbar"><span><b>Demo de teste</b> · sala separada só pra CB e Groba</span><button class="btn gold" id="tOn">Entrar no teste</button></div>`;
+  if(TESTERS.includes(me))h+=TEST?`<div class="tbar on"><span><b>Modo teste</b> · perguntas e pessoas reais, só CB e Groba votam · os votos de teste não contam no jogo</span><button class="btn ghost" id="tOff">Sair do teste</button></div>`
+    :`<div class="tbar"><span><b>Demo de teste</b> · Kahoot com as perguntas reais, só CB e Groba</span><button class="btn gold" id="tOn">Entrar no teste</button></div>`;
   if(readOnly)h+=`<div class="note warn">Sua conta só pode ver, não votar. Peça ao CB para te dar acesso de edição no link.</div>`;
   if(!me){
     h+=`<section class="card"><h2>Quem é você?</h2><p class="sub">Toque no seu nome para entrar.</p><div class="ppl">${P.map(([id])=>`<button class="pp" data-me="${id}">${av(id)}${esc(nm(id))}</button>`).join("")}</div></section>`;
@@ -917,7 +918,7 @@ function viewVote(){
     <p class="kwait-t">Esperando o CB começar<b>.</b><b>.</b><b>.</b></p></section>`;
   if(ph==="fim")return `<section class="card kbox"><p class="kchip">Fim da votação</p><h2 class="kbig">Fim das perguntas!</h2><p class="sub">O CB pode abrir o ranking geral da Tropa DDP.</p><div class="klob">${P.map(([id],i)=>`<span style="animation-delay:${i*90}ms">${av(id)}</span>`).join("")}</div></section>`;
   const c=cats[kq],cnt=kCount(c),mv=myVote(c.id);
-  const head=`<div class="khead"><span class="kchip">${kq+1}/${cats.length}</span>${ph==="intro"?"":kTimer()}<span class="kcnt"><b id="kC">${cnt}</b>/${P.length} votaram</span></div>`;
+  const head=`<div class="khead"><span class="kchip">${kq+1}/${cats.length}</span>${ph==="intro"?"":kTimer()}<span class="kcnt"><b id="kC">${cnt}</b>/${NV} votaram</span></div>`;
   if(ph==="intro")return `<section class="card kbox">${head}<div class="kintro"><p>Pergunta ${kq+1}</p><h2 class="kq">${esc(c.nome)}</h2><div class="k321" id="k321">${Math.max(1,Math.ceil((kStart-Date.now())/1000))}</div></div></section>`;
   if(ph==="answer")return `<section class="card kbox">${head}<h2 class="kq">${esc(c.nome)}</h2>
     <div class="kgrid">${P.map(([id],i)=>`<button class="kt" style="--kc:${KC[i%4]}" data-kv="${id}" data-cat="${esc(c.id)}">${av(id)}<span>${esc(nm(id))}</span></button>`).join("")}</div></section>`;
@@ -945,7 +946,7 @@ setInterval(()=>{
   /* apresentador: encerra cedo se todo mundo votou e avança sozinho */
   if(me===ADMIN&&db&&kq>=0&&kq<cats.length&&kAuto){
     const c=cats[kq];
-    if(ph!=="timeup"&&ph!=="intro"&&kCount(c)>=P.length&&kBusy!==kq+.5){kBusy=kq+.5;safe(()=>kSet({qEnd:n}))}
+    if(ph!=="timeup"&&ph!=="intro"&&kCount(c)>=NV&&kBusy!==kq+.5){kBusy=kq+.5;safe(()=>kSet({qEnd:n}))}
     if(ph==="timeup"&&n>kEnd+11000&&kBusy!==kq+1)kNext();
   }
 },200);
@@ -1010,8 +1011,8 @@ function noWrite(){if(document.querySelector(".phb.nw"))return;const b=document.
 app.addEventListener("submit",e=>{
   if(e.target.id!=="fCat")return;e.preventDefault();
   const i=document.getElementById("iCat");const v=i.value.trim().slice(0,60);
-  if(!v||!db)return;i.value="";
-  safe(()=>db.collection(pth("categorias")).add({nome:v,autor:me,t:Date.now()}));
+  if(!v||!db)return;if(TEST){testMsg();return}i.value="";
+  safe(()=>db.collection("categorias").add({nome:v,autor:me,t:Date.now()}));
 });
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
@@ -1021,7 +1022,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.sug){const i=document.getElementById("iCat");if(i){i.value=t.dataset.sug;i.focus()}return}
   if(t.dataset.pick){openPick(t.dataset.pick);return}
   if(t.dataset.nav||t.dataset.go){}else if(!db)return;
-  if(t.dataset.del){const id=t.dataset.del;document.querySelectorAll(`.cc[data-cid="${CSS.escape(id)}"]`).forEach(c=>c.classList.add("bye"));anim=true;setTimeout(()=>{anim=false;render()},300);safe(async()=>{await db.doc(pth("categorias/")+id).delete();for(const v of votos.filter(v=>v.cat===id))await db.doc(pth("votos/")+v.id).delete()});return}
+  if(t.dataset.del&&TEST){testMsg();return}
+  if(t.dataset.del){const id=t.dataset.del;document.querySelectorAll(`.cc[data-cid="${CSS.escape(id)}"]`).forEach(c=>c.classList.add("bye"));anim=true;setTimeout(()=>{anim=false;render()},300);safe(async()=>{await db.doc("categorias/"+id).delete();for(const v of votos.filter(v=>v.cat===id))await db.doc(pth("votos/")+v.id).delete()});return}
   if(t.closest("#vcard")&&t.closest("#vcard").dataset.dragged)return;
   if(t.dataset.nav){goCard(vIdx+Number(t.dataset.nav),Number(t.dataset.nav));return}
   if(t.dataset.go){goCard(Number(t.dataset.go),-1);return}
@@ -1048,7 +1050,7 @@ document.addEventListener("click",e=>{
   if(t.id==="peek"){adminTab=adminTab==="peek"?"":"peek";render();return}
   if(t.id==="reset"&&me===ADMIN){
     if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;render()},4000);return}
-    resetArm=false;safe(async()=>{for(const v of votos)await db.doc(pth("votos/")+v.id).delete();for(const c of cats)await db.doc(pth("categorias/")+c.id).delete();await db.doc(pth("config/jogo")).set({fase:"categorias",t:Date.now()})});
+    resetArm=false;safe(async()=>{for(const v of votos)await db.doc(pth("votos/")+v.id).delete();if(!TEST)for(const c of cats)await db.doc("categorias/"+c.id).delete();await db.doc(pth("config/jogo")).set({fase:"categorias",t:Date.now()})});
   }
 });
 
@@ -1076,13 +1078,13 @@ if(me)playIntro();
     if(!catsLoaded&&!sn.metadata.fromCache){markSeen();celebrated=new Set(cats.map(c=>c.autor)).size===P.length;catsLoaded=true}render()};
   const onVotos=sn=>{const nv=sn.docs.map(d=>({id:d.id,...d.data()}));const g=sig(nv);if(g===votSig)return;votSig=g;votos=nv;render()};
   db.doc(pth("config/jogo")).onSnapshot(onCfg,fail);
-  db.collection(pth("categorias")).onSnapshot(onCats,fail);
+  db.collection("categorias").onSnapshot(onCats,fail);
   db.collection(pth("votos")).onSnapshot(onVotos,fail);
   /* reforço: confere o estado a cada poucos segundos, caso o tempo real atrase */
   let tick=0;
   setInterval(async()=>{if(document.hidden)return;tick++;
     try{onCfg(await db.doc(pth("config/jogo")).get())}catch(e){}
-    if(tick%2===0){try{onCats(await db.collection(pth("categorias")).get())}catch(e){}try{onVotos(await db.collection(pth("votos")).get())}catch(e){}}
+    if(tick%2===0){try{onCats(await db.collection("categorias").get())}catch(e){}try{onVotos(await db.collection(pth("votos")).get())}catch(e){}}
   },3000);
   document.addEventListener("visibilitychange",async()=>{if(!document.hidden){try{onCfg(await db.doc(pth("config/jogo")).get())}catch(e){}}});
 })();
