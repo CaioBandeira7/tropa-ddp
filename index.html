@@ -503,6 +503,10 @@ main.wrap{max-width:1120px;padding-top:18px;padding-bottom:120px}
 .kres .shsay{color:#143128;background:var(--cream)}
 .khead .kchip{white-space:nowrap;font-size:15px}
 .kmine{color:var(--sage);font-weight:700;margin:8px 0 0}.kmine b{color:var(--cream)}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px dashed rgba(221,184,106,.5);border-radius:16px;padding:10px 12px;margin-bottom:14px;font-size:14px;color:var(--sage)}
+.tbar b{color:var(--cream)}.tbar .btn{min-height:40px;padding:8px 14px}
+.tbar.on{background:repeating-linear-gradient(45deg,#3a2a10 0 12px,#2e220d 12px 24px);border:2px solid var(--gold)}
+.tbar.on b{color:var(--gold2)}
 /* chibis andando */
 #walkers{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;pointer-events:none}
 .wk{position:fixed;bottom:0;width:clamp(58px,14vw,84px);height:clamp(58px,14vw,84px);will-change:left}
@@ -520,7 +524,12 @@ main.wrap{max-width:1120px;padding-top:18px;padding-bottom:120px}
 <div id="show" hidden role="dialog" aria-label="Apresentação dos resultados"><div class="snw" id="snw"></div><div id="showIn" style="display:contents"></div></div>
 <script>
 {
-const P=[["cb","CB"],["carol","Carol"],["estela","Stella"],["groba","Groba"],["isa","Isa"],["joaovitor","João Vitor"],["juliana","Juliana"],["sophya","Sophya"],["pepe","Pepe Demonge"],["tiago","Tiago"],["duda","Duda"]];
+const P_ALL=[["cb","CB"],["carol","Carol"],["estela","Stella"],["groba","Groba"],["isa","Isa"],["joaovitor","João Vitor"],["juliana","Juliana"],["sophya","Sophya"],["pepe","Pepe Demonge"],["tiago","Tiago"],["duda","Duda"]];
+const TESTERS=["cb","groba"];
+let TEST=false;try{TEST=localStorage.getItem("natal_test")==="1"&&TESTERS.includes(localStorage.getItem("natal_me"))}catch(e){}
+let P=TEST?P_ALL.filter(p=>TESTERS.includes(p[0])):P_ALL;
+const pth=x=>TEST?"teste/sala/"+x:x;
+function setTest(on){try{on?localStorage.setItem("natal_test","1"):localStorage.removeItem("natal_test")}catch(e){}location.reload()}
 const COL=["#d62839","#2f8a5f","#c27c0e","#1f6f8b","#8e3b8a","#b5462e","#2c7a6b","#5a5fc7","#a2365a","#3d7a2a","#c0562a"];
 const ADMIN="cb";
 const nm=id=>{const p=P.find(x=>x[0]===id);return p?p[1]:"?"};
@@ -638,6 +647,8 @@ function render(){
   if(err)h+=`<div class="note warn">${esc(err)}</div>`;
   if(offline)h+=`<div class="note warn">Não deu pra conectar ao banco de dados. Confira a internet e recarregue a página.</div>`;
   else if(!ready)h+=`<div class="note">Conectando…</div>`;
+  if(TESTERS.includes(me))h+=TEST?`<div class="tbar on"><span><b>Modo teste</b> · só CB e Groba · nada aqui afeta o jogo de verdade</span><button class="btn ghost" id="tOff">Sair do teste</button></div>`
+    :`<div class="tbar"><span><b>Demo de teste</b> · sala separada só pra CB e Groba</span><button class="btn gold" id="tOn">Entrar no teste</button></div>`;
   if(readOnly)h+=`<div class="note warn">Sua conta só pode ver, não votar. Peça ao CB para te dar acesso de edição no link.</div>`;
   if(!me){
     h+=`<section class="card"><h2>Quem é você?</h2><p class="sub">Toque no seu nome para entrar.</p><div class="ppl">${P.map(([id])=>`<button class="pp" data-me="${id}">${av(id)}${esc(nm(id))}</button>`).join("")}</div></section>`;
@@ -855,7 +866,7 @@ show.addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(!b)re
   if(v==="x"){showClosed=true;renderShow();render();return}
   if(v==="snd"){sndOn=!sndOn;if(sndOn){ac();fanfare()}b.textContent=sndOn?"Som ligado":"Som desligado";b.setAttribute("aria-pressed",sndOn);return}
   if(me!==ADMIN||!db)return;const to=Math.max(0,Math.min(cats.length,slide+Number(v)));
-  safe(()=>db.doc("config/jogo").set({fase:"resultado",slide:to,t:Date.now()}))});
+  safe(()=>db.doc(pth("config/jogo")).set({fase:"resultado",slide:to,t:Date.now()}))});
 
 /* ===== chibis andando ===== */
 const walkers=document.getElementById("walkers");let wkOn=false,wkT=0,wkList=[];
@@ -920,7 +931,7 @@ function viewVote(){
     ${wins.length===1&&SC[wins[0].id]?`<div class="shsay">“${esc(SC[wins[0].id].say)}”</div>`:""}
     ${podiumHTML(t)}<p class="kmine">${mv?`Seu voto: <b>${esc(nm(mv))}</b>`:"Você não votou nessa."}</p></div>${foot}</section>`;
 }
-function kSet(o){return db.doc("config/jogo").set(Object.assign({fase:"votacao",q:kq,qStart:kStart,qEnd:kEnd,qDur:kDur,t:Date.now()},o))}
+function kSet(o){return db.doc(pth("config/jogo")).set(Object.assign({fase:"votacao",q:kq,qStart:kStart,qEnd:kEnd,qDur:kDur,t:Date.now()},o))}
 function kNext(){const nq=kq+1;kBusy=nq;const n=Date.now();
   if(nq>=cats.length)return safe(()=>kSet({q:cats.length}));
   return safe(()=>kSet({q:nq,qStart:n+3500,qEnd:n+3500+kDur*1000}))}
@@ -1000,42 +1011,44 @@ app.addEventListener("submit",e=>{
   if(e.target.id!=="fCat")return;e.preventDefault();
   const i=document.getElementById("iCat");const v=i.value.trim().slice(0,60);
   if(!v||!db)return;i.value="";
-  safe(()=>db.collection("categorias").add({nome:v,autor:me,t:Date.now()}));
+  safe(()=>db.collection(pth("categorias")).add({nome:v,autor:me,t:Date.now()}));
 });
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.id==="sair"){setMe(null);return}
+  if(t.id==="sair"){if(TEST){try{localStorage.removeItem("natal_test")}catch(e){}}setMe(null);if(TEST)location.reload();return}
+  if(t.id==="tOn"){setTest(true);return}
+  if(t.id==="tOff"){setTest(false);return}
   if(t.dataset.sug){const i=document.getElementById("iCat");if(i){i.value=t.dataset.sug;i.focus()}return}
   if(t.dataset.pick){openPick(t.dataset.pick);return}
   if(t.dataset.nav||t.dataset.go){}else if(!db)return;
-  if(t.dataset.del){const id=t.dataset.del;document.querySelectorAll(`.cc[data-cid="${CSS.escape(id)}"]`).forEach(c=>c.classList.add("bye"));anim=true;setTimeout(()=>{anim=false;render()},300);safe(async()=>{await db.doc("categorias/"+id).delete();for(const v of votos.filter(v=>v.cat===id))await db.doc("votos/"+v.id).delete()});return}
+  if(t.dataset.del){const id=t.dataset.del;document.querySelectorAll(`.cc[data-cid="${CSS.escape(id)}"]`).forEach(c=>c.classList.add("bye"));anim=true;setTimeout(()=>{anim=false;render()},300);safe(async()=>{await db.doc(pth("categorias/")+id).delete();for(const v of votos.filter(v=>v.cat===id))await db.doc(pth("votos/")+v.id).delete()});return}
   if(t.closest("#vcard")&&t.closest("#vcard").dataset.dragged)return;
   if(t.dataset.nav){goCard(vIdx+Number(t.dataset.nav),Number(t.dataset.nav));return}
   if(t.dataset.go){goCard(Number(t.dataset.go),-1);return}
   if(t.dataset.kv){if(readOnly){noWrite();return}const cid=t.dataset.cat,alvo=t.dataset.kv;if(kPhase()!=="answer")return;
     t.classList.add("pick");document.querySelectorAll(".kt").forEach(b=>{if(b!==t)b.classList.add("dim")});
     votos=votos.concat([{id:me+"__"+cid,eleitor:me,cat:cid,alvo}]);
-    safe(()=>db.doc("votos/"+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));setTimeout(render,350);return}
+    safe(()=>db.doc(pth("votos/")+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));setTimeout(render,350);return}
   if(t.dataset.kd&&me===ADMIN){kDur=Number(t.dataset.kd);safe(()=>kSet({}));return}
-  if(t.id==="kStart"&&me===ADMIN){kq=-1;safe(async()=>{for(const v of votos)await db.doc("votos/"+v.id).delete()});kNext();return}
+  if(t.id==="kStart"&&me===ADMIN){kq=-1;safe(async()=>{for(const v of votos)await db.doc(pth("votos/")+v.id).delete()});kNext();return}
   if(t.id==="kEndNow"&&me===ADMIN){safe(()=>kSet({qEnd:Date.now()}));return}
   if(t.id==="kSkip"&&me===ADMIN){kNext();return}
   if(t.id==="kPrev"&&me===ADMIN){const n=Date.now(),pq=Math.max(0,Math.min(kq,cats.length)-1);kBusy=pq;const cid=cats[pq]&&cats[pq].id;
-    safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc("votos/"+v.id).delete();await kSet({q:pq,qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
+    safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc(pth("votos/")+v.id).delete();await kSet({q:pq,qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
   if(t.id==="kRedo"&&me===ADMIN){const n=Date.now(),cid=cats[kq]&&cats[kq].id;kBusy=kq;
-    safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc("votos/"+v.id).delete();await kSet({qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
+    safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc(pth("votos/")+v.id).delete();await kSet({qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
   if(t.id==="kAuto"){kAuto=!kAuto;render();return}
   if(t.dataset.alvo){if(anim)return;if(readOnly){noWrite();return}const cid=t.dataset.cat,alvo=t.dataset.alvo;
     document.querySelectorAll("#vcard .vp").forEach(b=>b.classList.toggle("sel",b===t));t.classList.add("pick");
     const pos=vIdx;
-    if(myVote(cid)!==alvo)safe(()=>db.doc("votos/"+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));
+    if(myVote(cid)!==alvo)safe(()=>db.doc(pth("votos/")+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));
     anim=true;setTimeout(()=>{anim=false;if(vIdx===pos)goCard(vIdx+1,1);else render()},420);return}
-  if(t.dataset.fase&&me===ADMIN){const f=t.dataset.fase;safe(()=>db.doc("config/jogo").set(f==="resultado"?{fase:f,slide:0,t:Date.now()}:f==="votacao"?{fase:f,q:-1,qDur:kDur,t:Date.now()}:{fase:f,t:Date.now()}));return}
+  if(t.dataset.fase&&me===ADMIN){const f=t.dataset.fase;safe(()=>db.doc(pth("config/jogo")).set(f==="resultado"?{fase:f,slide:0,t:Date.now()}:f==="votacao"?{fase:f,q:-1,qDur:kDur,t:Date.now()}:{fase:f,t:Date.now()}));return}
   if(t.id==="openShow"){showClosed=false;showKey="";render();return}
   if(t.id==="peek"){adminTab=adminTab==="peek"?"":"peek";render();return}
   if(t.id==="reset"&&me===ADMIN){
     if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;render()},4000);return}
-    resetArm=false;safe(async()=>{for(const v of votos)await db.doc("votos/"+v.id).delete();for(const c of cats)await db.doc("categorias/"+c.id).delete();await db.doc("config/jogo").set({fase:"categorias",t:Date.now()})});
+    resetArm=false;safe(async()=>{for(const v of votos)await db.doc(pth("votos/")+v.id).delete();for(const c of cats)await db.doc(pth("categorias/")+c.id).delete();await db.doc(pth("config/jogo")).set({fase:"categorias",t:Date.now()})});
   }
 });
 
@@ -1062,16 +1075,16 @@ if(me)playIntro();
     if(g===catSig&&catsLoaded)return;catSig=g;cats=nc;
     if(!catsLoaded&&!sn.metadata.fromCache){markSeen();celebrated=new Set(cats.map(c=>c.autor)).size===P.length;catsLoaded=true}render()};
   const onVotos=sn=>{const nv=sn.docs.map(d=>({id:d.id,...d.data()}));const g=sig(nv);if(g===votSig)return;votSig=g;votos=nv;render()};
-  db.doc("config/jogo").onSnapshot(onCfg,fail);
-  db.collection("categorias").onSnapshot(onCats,fail);
-  db.collection("votos").onSnapshot(onVotos,fail);
+  db.doc(pth("config/jogo")).onSnapshot(onCfg,fail);
+  db.collection(pth("categorias")).onSnapshot(onCats,fail);
+  db.collection(pth("votos")).onSnapshot(onVotos,fail);
   /* reforço: confere o estado a cada poucos segundos, caso o tempo real atrase */
   let tick=0;
   setInterval(async()=>{if(document.hidden)return;tick++;
-    try{onCfg(await db.doc("config/jogo").get())}catch(e){}
-    if(tick%2===0){try{onCats(await db.collection("categorias").get())}catch(e){}try{onVotos(await db.collection("votos").get())}catch(e){}}
+    try{onCfg(await db.doc(pth("config/jogo")).get())}catch(e){}
+    if(tick%2===0){try{onCats(await db.collection(pth("categorias")).get())}catch(e){}try{onVotos(await db.collection(pth("votos")).get())}catch(e){}}
   },3000);
-  document.addEventListener("visibilitychange",async()=>{if(!document.hidden){try{onCfg(await db.doc("config/jogo").get())}catch(e){}}});
+  document.addEventListener("visibilitychange",async()=>{if(!document.hidden){try{onCfg(await db.doc(pth("config/jogo")).get())}catch(e){}}});
 })();
 }
 </script>
