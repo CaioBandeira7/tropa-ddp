@@ -453,6 +453,56 @@ main.wrap{max-width:1120px;padding-top:18px;padding-bottom:120px}
 .phb b{display:block;font:italic 800 clamp(28px,8vw,44px)/1.1 var(--fs)}
 .phb span{font-weight:800}
 @keyframes phb{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+.kbox{text-align:center;max-width:760px;margin-left:auto;margin-right:auto}
+.kchip{display:inline-block;background:rgba(221,184,106,.16);color:var(--gold2);font-weight:900;font-size:13px;border-radius:999px;padding:6px 12px;margin:0}
+.kbig{font:italic 800 clamp(36px,10vw,60px)/1.05 var(--fs);color:var(--cream);margin:10px 0 6px}
+.klob{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 8px}
+.klob span{animation:kbob 1.4s ease-in-out infinite}
+.klob .av{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold)}
+@keyframes kbob{50%{transform:translateY(-8px)}}
+.kwait-t{font-weight:900;color:var(--gold2);margin:12px 0 0}
+.kwait-t b{display:inline-block;animation:dots 1s infinite}.kwait-t b:nth-child(2){animation-delay:.15s}.kwait-t b:nth-child(3){animation-delay:.3s}
+.khead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.khead .kchip{justify-self:start}
+.kcnt{justify-self:end;font-weight:800;color:var(--mute);font-size:14px}.kcnt b{color:var(--cream);font-size:18px}
+.ktm{position:relative;width:68px;height:68px}
+.ktm svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ktm .kb{fill:#0f2a22;stroke:rgba(255,244,221,.12);stroke-width:6}
+.ktm .kf{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .2s linear}
+.ktm b{position:absolute;inset:0;display:grid;place-items:center;font:700 24px var(--fh)}
+.ktm.hot .kf{stroke:#e04a5c}.ktm.hot b{color:#ff8a98;animation:aBounce .5s infinite}
+.kq{font:italic 800 clamp(28px,8vw,46px)/1.08 var(--fs);margin:16px 0 18px;color:var(--cream);text-wrap:balance}
+.kq.sm{font-size:clamp(22px,6vw,32px);margin-bottom:8px;color:var(--sage)}
+.kintro p{font:700 18px var(--fh);color:var(--gold);margin:22px 0 0}
+.k321{font:700 clamp(90px,28vw,150px)/1 var(--fh);color:var(--gold2);text-shadow:0 6px 0 #9c7a35;margin:6px 0 10px}
+.k321.pop{animation:k321 .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes k321{from{transform:scale(2.2);opacity:0}}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:700px){.kgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:16px;background:var(--kc);color:#fff;font-weight:900;font-size:13px;line-height:1.1;box-shadow:0 5px 0 rgba(0,0,0,.35);min-height:96px;transition:transform .12s,opacity .3s}
+.kt:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.kt .av{width:min(64px,18vw);height:min(64px,18vw);border-radius:50%;border:3px solid rgba(255,255,255,.85)}
+.kt.pick{transform:scale(1.08);box-shadow:0 0 0 4px var(--gold2),0 10px 24px rgba(0,0,0,.4)}
+.kt.dim{opacity:.25}
+.kdone{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 4px}
+.kdone b{font:italic 800 clamp(30px,8vw,44px) var(--fs);color:var(--gold2)}
+.kdone span{font-weight:800;color:var(--sage)}
+.kdone.up b{color:#ff8a98}
+.kpick .av{width:110px;height:110px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 30px rgba(221,184,106,.5);animation:winIn .6s cubic-bezier(.2,1.6,.4,1) both}
+.kdur{display:flex;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1/-1}
+.kdur span{font-weight:800;color:var(--sage);margin-right:4px}
+.kdur .btn{min-height:40px;padding:8px 14px}
+.kres{display:flex;flex-direction:column;align-items:center}
+.kwin{font:italic 800 clamp(38px,11vw,64px)/1 var(--fs);color:var(--gold2);text-shadow:0 3px 0 #6e1726;animation:winIn .7s cubic-bezier(.2,1.6,.4,1) both}
+.kvt{font-weight:800;color:var(--sage);margin-top:4px}
+.kstgs{display:flex;justify-content:center;gap:6px;margin-top:34px;width:100%}
+.kres .stg{width:min(230px,56vw)}.kres .stg.sm{width:min(150px,40vw)}
+.kres .podium{max-width:420px}
+.kres .pd b{color:var(--cream)}.kres .pd small{color:var(--sage)}
+.kres .pd .av{border-color:var(--card)}
+.kres .shsay{color:#143128;background:var(--cream)}
+.khead .kchip{white-space:nowrap;font-size:15px}
+.kmine{color:var(--sage);font-weight:700;margin:8px 0 0}.kmine b{color:var(--cream)}
 /* chibis andando */
 #walkers{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;pointer-events:none}
 .wk{position:fixed;bottom:0;width:clamp(58px,14vw,84px);height:clamp(58px,14vw,84px);will-change:left}
@@ -597,7 +647,11 @@ function render(){
   else if(fase==="votacao")h+=viewVote();
   else h+=viewRes();
   if(me===ADMIN)h+=viewAdmin();
+  kStops.forEach(f=>f());kStops=[];
   app.innerHTML=h;
+  const kw=app.querySelectorAll(".kres .stg");
+  if(kw.length&&kq>=0&&kq<cats.length){const w=tally(cats[kq].id).filter(x=>x.pos===1);kw.forEach((st,i)=>{st.insertAdjacentHTML("beforeend",CROWN);kStops.push(playChibi(st,w[i].id,w.length>1))});
+    if(kConf!==kq){kConf=kq;confetti(document.body);fanfare()}}
   const slot=document.getElementById("creatorSlot");
   if(slot){slot.replaceWith(creator());syncCreator()}
   renderShow();walkersTick();
@@ -831,32 +885,60 @@ document.addEventListener("visibilitychange",walkersTick);
 
 let vIdx=null,anim=false,needRender=false;
 function firstOpen(){const k=cats.findIndex(c=>!myVote(c.id));return k<0?cats.length:k}
-function viewVote(){
-  if(!cats.length)return `<div class="note">Nenhuma categoria cadastrada.</div>`;
-  if(vIdx===null||vIdx>cats.length)vIdx=firstOpen();
-  const ppl=P.map(p=>p[0]);
-  const done=cats.filter(c=>myVote(c.id)).length;
-  let h=`<div class="grid2"><div><div class="vprog"><span>Você: ${done} de ${cats.length}</span><div class="vbar"><i style="width:${cats.length?done/cats.length*100:0}%"></i></div></div><div class="deck">`;
-  const rest=cats.length-vIdx;
-  if(rest>2)h+=`<div class="dg g2"></div>`;
-  if(rest>1)h+=`<div class="dg g1"></div>`;
-  if(vIdx<cats.length){
-    const c=cats[vIdx],v=myVote(c.id);
-    h+=`<article class="vcard" id="vcard"><div class="vhead"><span class="vnum">Pergunta ${vIdx+1} de ${cats.length}</span><span class="vby">por ${esc(nm(c.autor))}</span></div>
-    <h2 class="vq">${esc(c.nome)}</h2>
-    <div class="vgrid">${ppl.map(id=>`<button class="vp ${v===id?"sel":""}" data-cat="${esc(c.id)}" data-alvo="${id}" ${db&&!readOnly?"":"disabled"}>${av(id)}<span>${esc(nm(id))}</span></button>`).join("")}</div>
-    <div class="vnav"><button class="btn ghost" data-nav="-1" ${vIdx?"":"disabled"}>‹ Anterior</button><button class="btn ghost" data-nav="1">${v?"Próxima ›":"Pular ›"}</button></div>
-    <p class="vtip">Toque em quem merece (pode votar em você mesmo). Arraste o cartão para os lados para navegar.</p></article>`;
-  }else{
-    h+=`<article class="vcard" id="vcard"><h2 class="vq">${done===cats.length?"Você votou em tudo!":"Fim das perguntas"}</h2>
-    <p class="sub">${done===cats.length?"Dá pra mudar qualquer voto até o CB revelar o resultado.":`Ainda faltam ${cats.length-done}. Toque numa pergunta pra votar.`}</p>
-    <ul class="list">${cats.map((c,k)=>{const v=myVote(c.id);return `<li><button class="vrow" data-go="${k}">${v?av(v):`<span class="av" style="background:var(--soft)"></span>`}<span class="t">${esc(c.nome)}<small>${v?esc(nm(v)):"sem voto"}</small></span><span class="count">editar</span></button></li>`}).join("")}</ul></article>`;
-  }
-  h+=`</div>`;
-  const full=new Set(P.map(p=>p[0]).filter(id=>cats.every(c=>votos.some(v=>v.eleitor===id&&v.cat===c.id))));
-  h+=`</div><div>`+statusCard(full,"Quem já terminou",full.size===P.length?"Todo mundo votou. CB, pode revelar!":"Os votos são secretos: aqui só aparece quem já terminou.")+`</div></div>`;
-  return h;
+let kq=-1,kStart=0,kEnd=0,kDur=20,kAuto=true,kKey="",kBusy=-2,kStops=[],kConf=-9;
+const KC=["#AA293C","#1f5fa8","#c9971c","#2f8a5f"];
+function kPhase(){
+  if(kq<0)return "lobby";
+  if(kq>=cats.length)return "fim";
+  const n=Date.now(),c=cats[kq];
+  if(n<kStart)return "intro";
+  if(n<kEnd)return myVote(c.id)?"wait":"answer";
+  return "timeup";
 }
+function kCount(c){return new Set(votos.filter(v=>v.cat===c.id).map(v=>v.eleitor)).size}
+function kTimer(){const r=Math.max(0,Math.ceil((kEnd-Date.now())/1000)),f=Math.max(0,Math.min(1,(kEnd-Date.now())/(kDur*1000)));
+  return `<div class="ktm" id="kT" style="--f:${f}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" class="kb"/><circle cx="32" cy="32" r="28" class="kf" pathLength="100" style="stroke-dashoffset:${(100-f*100).toFixed(1)}"/></svg><b>${r}</b></div>`}
+function viewVote(){
+  const ph=kPhase();kKey=ph+"|"+kq;
+  if(ph==="lobby")return `<section class="card kbox"><p class="kchip">Modo Kahoot</p><h2 class="kbig">Prepare-se!</h2>
+    <p class="sub">${cats.length} perguntas. Cada uma aparece pra todo mundo ao mesmo tempo, com ${kDur} segundos pra votar, e o resultado sai na hora. Pode votar em você mesmo.</p>
+    <div class="klob">${P.map(([id],i)=>`<span style="animation-delay:${i*90}ms">${av(id)}</span>`).join("")}</div>
+    <p class="kwait-t">Esperando o CB começar<b>.</b><b>.</b><b>.</b></p></section>`;
+  if(ph==="fim")return `<section class="card kbox"><p class="kchip">Fim da votação</p><h2 class="kbig">Fim das perguntas!</h2><p class="sub">O CB pode abrir o ranking geral da Tropa DDP.</p><div class="klob">${P.map(([id],i)=>`<span style="animation-delay:${i*90}ms">${av(id)}</span>`).join("")}</div></section>`;
+  const c=cats[kq],cnt=kCount(c),mv=myVote(c.id);
+  const head=`<div class="khead"><span class="kchip">${kq+1}/${cats.length}</span>${ph==="intro"?"":kTimer()}<span class="kcnt"><b id="kC">${cnt}</b>/${P.length} votaram</span></div>`;
+  if(ph==="intro")return `<section class="card kbox">${head}<div class="kintro"><p>Pergunta ${kq+1}</p><h2 class="kq">${esc(c.nome)}</h2><div class="k321" id="k321">${Math.max(1,Math.ceil((kStart-Date.now())/1000))}</div></div></section>`;
+  if(ph==="answer")return `<section class="card kbox">${head}<h2 class="kq">${esc(c.nome)}</h2>
+    <div class="kgrid">${P.map(([id],i)=>`<button class="kt" style="--kc:${KC[i%4]}" data-kv="${id}" data-cat="${esc(c.id)}">${av(id)}<span>${esc(nm(id))}</span></button>`).join("")}</div></section>`;
+  if(ph==="wait")return `<section class="card kbox">${head}<h2 class="kq sm">${esc(c.nome)}</h2><div class="kdone"><div class="kpick">${av(mv)}</div><b>Voto enviado!</b><span>Você votou em ${esc(nm(mv))}</span><p class="kwait-t">Esperando a galera<b>.</b><b>.</b><b>.</b></p></div></section>`;
+  const t=tally(c.id),wins=t.filter(x=>x.pos===1),tot=t.reduce((a,x)=>a+x.n,0);
+  const foot=`<p class="kwait-t">${kq+1<cats.length?"Próxima pergunta já já":"Essa foi a última!"}<b>.</b><b>.</b><b>.</b></p>`;
+  if(!wins.length)return `<section class="card kbox">${head}<h2 class="kq sm">${esc(c.nome)}</h2><div class="kdone up"><b>Ninguém votou!</b></div>${foot}</section>`;
+  return `<section class="card kbox">${head}<h2 class="kq sm">${esc(c.nome)}</h2>
+    <div class="kres"><div class="kwin">${wins.map(w=>esc(nm(w.id))).join(" e ")}</div><div class="kvt">${wins[0].n} de ${tot} voto${tot===1?"":"s"}${wins.length>1?" · empate":""}</div>
+    <div class="kstgs">${wins.slice(0,3).map(()=>stageHTML(wins.length>1?"sm":"")).join("")}</div>
+    ${wins.length===1&&SC[wins[0].id]?`<div class="shsay">“${esc(SC[wins[0].id].say)}”</div>`:""}
+    ${podiumHTML(t)}<p class="kmine">${mv?`Seu voto: <b>${esc(nm(mv))}</b>`:"Você não votou nessa."}</p></div>${foot}</section>`;
+}
+function kSet(o){return db.doc("config/jogo").set(Object.assign({fase:"votacao",q:kq,qStart:kStart,qEnd:kEnd,qDur:kDur,t:Date.now()},o))}
+function kNext(){const nq=kq+1;kBusy=nq;const n=Date.now();
+  if(nq>=cats.length)return safe(()=>kSet({q:cats.length}));
+  return safe(()=>kSet({q:nq,qStart:n+3500,qEnd:n+3500+kDur*1000}))}
+setInterval(()=>{
+  if(fase!=="votacao"||!me)return;
+  const ph=kPhase();
+  if(ph+"|"+kq!==kKey){render();return}
+  const n=Date.now();
+  if(ph==="intro"){const e=document.getElementById("k321");if(e){const v=String(Math.max(1,Math.ceil((kStart-n)/1000)));if(e.textContent!==v){e.textContent=v;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}}}
+  const t=document.getElementById("kT");if(t){const r=Math.max(0,Math.ceil((kEnd-n)/1000)),f=Math.max(0,Math.min(1,(kEnd-n)/(kDur*1000)));t.querySelector("b").textContent=r;t.querySelector(".kf").style.strokeDashoffset=(100-f*100).toFixed(1);t.classList.toggle("hot",r<=5)}
+  /* apresentador: encerra cedo se todo mundo votou e avança sozinho */
+  if(me===ADMIN&&db&&kq>=0&&kq<cats.length&&kAuto){
+    const c=cats[kq];
+    if(ph!=="timeup"&&ph!=="intro"&&kCount(c)>=P.length&&kBusy!==kq+.5){kBusy=kq+.5;safe(()=>kSet({qEnd:n}))}
+    if(ph==="timeup"&&n>kEnd+11000&&kBusy!==kq+1)kNext();
+  }
+},200);
+
 function goCard(n,dir){
   const el=document.getElementById("vcard");
   const to=Math.max(0,Math.min(cats.length,n));
@@ -889,7 +971,12 @@ function viewRes(){return `<section class="card" style="text-align:center"><h2 s
 function viewAdmin(){
   let b="";
   if(fase==="categorias")b=`<button class="btn gold wide" data-fase="votacao" ${cats.length?"":"disabled"}>Dar o play: abrir votação</button>`;
-  else if(fase==="votacao")b=`<button class="btn wide gold" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`;
+  else if(fase==="votacao"){const ph=kPhase();
+    b=(kq<0?`<div class="kdur"><span>Tempo por pergunta</span>${[10,15,20,30].map(d=>`<button class="btn ${kDur===d?"gold":"ghost"}" data-kd="${d}">${d}s</button>`).join("")}</div><button class="btn gold wide" id="kStart" ${cats.length?"":"disabled"}>Começar a 1ª pergunta</button>`
+     :kq<cats.length?`${ph!=="timeup"?`<button class="btn ghost wide" id="kEndNow">Encerrar tempo agora</button>`:""}<button class="btn gold wide" id="kSkip">${kq+1<cats.length?"Próxima pergunta":"Finalizar votação"}</button><button class="btn ghost wide" id="kRedo">Refazer esta pergunta</button><button class="btn ghost wide" id="kPrev">Voltar uma pergunta</button><button class="btn ghost wide" id="kAuto">Avanço automático: ${kAuto?"ligado":"desligado"}</button>`
+     :"")
+    +`<button class="btn wide ${kq>=cats.length?"gold":"ghost"}" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`}
+  else if(false)b=`<button class="btn wide gold" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`;
   else b=`<button class="btn ghost wide" data-fase="votacao">Reabrir votação</button>`;
   b+=`<button class="btn ghost wide" id="reset">${resetArm?"Toque de novo para apagar tudo":"Zerar tudo (novo jogo)"}</button>`;
   let peek=adminTab==="peek"&&fase==="votacao";
@@ -900,7 +987,7 @@ function viewAdmin(){
 
 /* aviso de mudança de fase */
 function phaseBanner(nf){
-  const T={votacao:["A votação começou!","Vote em quem merece cada categoria."],categorias:["Voltamos para as categorias","Pode criar mais polêmicas."],resultado:["A premiação vai começar!","Prepare o coração."]}[nf];if(!T)return;
+  const T={votacao:["Modo Kahoot!","As perguntas vão aparecer pra todo mundo ao mesmo tempo."],categorias:["Voltamos para as categorias","Pode criar mais polêmicas."],resultado:["A premiação vai começar!","Prepare o coração."]}[nf];if(!T)return;
   const b=document.createElement("div");b.className="phb";b.innerHTML=`<div><b></b><span></span></div>`;b.querySelector("b").textContent=T[0];b.querySelector("span").textContent=T[1];
   document.body.appendChild(b);window.scrollTo({top:0});if(nf==="votacao")confetti(document.body);setTimeout(()=>b.remove(),2600);
 }
@@ -925,12 +1012,25 @@ document.addEventListener("click",e=>{
   if(t.closest("#vcard")&&t.closest("#vcard").dataset.dragged)return;
   if(t.dataset.nav){goCard(vIdx+Number(t.dataset.nav),Number(t.dataset.nav));return}
   if(t.dataset.go){goCard(Number(t.dataset.go),-1);return}
+  if(t.dataset.kv){if(readOnly){noWrite();return}const cid=t.dataset.cat,alvo=t.dataset.kv;if(kPhase()!=="answer")return;
+    t.classList.add("pick");document.querySelectorAll(".kt").forEach(b=>{if(b!==t)b.classList.add("dim")});
+    votos=votos.concat([{id:me+"__"+cid,eleitor:me,cat:cid,alvo}]);
+    safe(()=>db.doc("votos/"+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));setTimeout(render,350);return}
+  if(t.dataset.kd&&me===ADMIN){kDur=Number(t.dataset.kd);safe(()=>kSet({}));return}
+  if(t.id==="kStart"&&me===ADMIN){kq=-1;safe(async()=>{for(const v of votos)await db.doc("votos/"+v.id).delete()});kNext();return}
+  if(t.id==="kEndNow"&&me===ADMIN){safe(()=>kSet({qEnd:Date.now()}));return}
+  if(t.id==="kSkip"&&me===ADMIN){kNext();return}
+  if(t.id==="kPrev"&&me===ADMIN){const n=Date.now(),pq=Math.max(0,Math.min(kq,cats.length)-1);kBusy=pq;const cid=cats[pq]&&cats[pq].id;
+    safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc("votos/"+v.id).delete();await kSet({q:pq,qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
+  if(t.id==="kRedo"&&me===ADMIN){const n=Date.now(),cid=cats[kq]&&cats[kq].id;kBusy=kq;
+    safe(async()=>{for(const v of votos.filter(v=>v.cat===cid))await db.doc("votos/"+v.id).delete();await kSet({qStart:n+3500,qEnd:n+3500+kDur*1000})});return}
+  if(t.id==="kAuto"){kAuto=!kAuto;render();return}
   if(t.dataset.alvo){if(anim)return;if(readOnly){noWrite();return}const cid=t.dataset.cat,alvo=t.dataset.alvo;
     document.querySelectorAll("#vcard .vp").forEach(b=>b.classList.toggle("sel",b===t));t.classList.add("pick");
     const pos=vIdx;
     if(myVote(cid)!==alvo)safe(()=>db.doc("votos/"+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));
     anim=true;setTimeout(()=>{anim=false;if(vIdx===pos)goCard(vIdx+1,1);else render()},420);return}
-  if(t.dataset.fase&&me===ADMIN){const f=t.dataset.fase;safe(()=>db.doc("config/jogo").set(f==="resultado"?{fase:f,slide:0,t:Date.now()}:{fase:f,t:Date.now()}));return}
+  if(t.dataset.fase&&me===ADMIN){const f=t.dataset.fase;safe(()=>db.doc("config/jogo").set(f==="resultado"?{fase:f,slide:0,t:Date.now()}:f==="votacao"?{fase:f,q:-1,qDur:kDur,t:Date.now()}:{fase:f,t:Date.now()}));return}
   if(t.id==="openShow"){showClosed=false;showKey="";render();return}
   if(t.id==="peek"){adminTab=adminTab==="peek"?"":"peek";render();return}
   if(t.id==="reset"&&me===ADMIN){
@@ -954,7 +1054,8 @@ if(me)playIntro();
     if(nf!==fase&&ready&&me)phaseBanner(nf);
     if(nf==="resultado"&&(fase!=="resultado"||ns!==slide))showClosed=false;
     if(nf==="votacao"&&fase!=="votacao")vIdx=null;
-    const ch=nf!==fase||ns!==slide;fase=nf;slide=ns;if(!sn.metadata.fromCache)done();if(ch||!ready)render()};
+    const nq=d.q===undefined?-1:Number(d.q),nqs=Number(d.qStart)||0,nqe=Number(d.qEnd)||0,nqd=Number(d.qDur)||20;const kch=nq!==kq||nqs!==kStart||nqe!==kEnd||nqd!==kDur;kq=nq;kStart=nqs;kEnd=nqe;kDur=nqd;
+    const ch=nf!==fase||ns!==slide||kch;fase=nf;slide=ns;if(!sn.metadata.fromCache)done();if(ch||!ready)render()};
   const sig=a=>a.map(x=>x.id+":"+JSON.stringify(x)).join("|");
   let catSig="",votSig="";
   const onCats=sn=>{const nc=sn.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.nome&&c.autor).sort((a,b)=>(a.t||0)-(b.t||0));const g=sig(nc);if(!sn.metadata.fromCache)done();
