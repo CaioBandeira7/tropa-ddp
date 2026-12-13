@@ -833,27 +833,6 @@ function leaderboard(){
 }
 const CROWN='<svg class="crown" viewBox="0 0 64 44"><path d="M4 14l14 12 14-22 14 22 14-12-6 28H10z" fill="#DDB86A" stroke="#b8902e" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="4" r="4" fill="#AA293C"/><circle cx="4" cy="14" r="3.5" fill="#AA293C"/><circle cx="60" cy="14" r="3.5" fill="#AA293C"/><rect x="10" y="36" width="44" height="6" fill="#c9a24a"/></svg>';
 
-/* ===== quem votou em quem ===== */
-let wvMode="q",wvFilter="";
-function voteLog(){
-  const by=wvMode;
-  const chip=(a,b)=>`<span class="wvr">${av(a)}<b>${esc(nm(a).split(" ")[0])}</b><i>→</i>${av(b)}<b>${esc(nm(b).split(" ")[0])}</b></span>`;
-  let body="";
-  if(by==="q"){
-    body=cats.map(c=>{const vs=votos.filter(v=>v.cat===c.id&&(!wvFilter||v.eleitor===wvFilter||v.alvo===wvFilter)).sort((a,b)=>nm(a.eleitor).localeCompare(nm(b.eleitor)));
-      if(!vs.length)return "";return `<section class="wvc"><h4>${esc(c.nome)}</h4><div class="wvl">${vs.map(v=>chip(v.eleitor,v.alvo)).join("")}</div></section>`}).join("");
-  }else{
-    body=P.filter(([id])=>!wvFilter||id===wvFilter).map(([id])=>{const vs=votos.filter(v=>v.eleitor===id);if(!vs.length)return "";
-      return `<section class="wvc"><h4>${av(id)} ${esc(nm(id))} votou em…</h4><div class="wvl col">${vs.map(v=>{const c=cats.find(x=>x.id===v.cat);return c?`<span class="wvq"><em>${esc(c.nome)}</em>${av(v.alvo)}<b>${esc(nm(v.alvo))}</b></span>`:""}).join("")}</div></section>`}).join("");
-  }
-  return `<div class="wvtop"><h3>Quem votou em quem</h3><button class="shx" data-wv="x">Fechar</button></div>
-  <div class="wvbar"><button class="btn ${by==="q"?"gold":"ghost"}" data-wv="q">Por pergunta</button><button class="btn ${by==="p"?"gold":"ghost"}" data-wv="p">Por pessoa</button></div>
-  <div class="wvf"><button class="wvp ${wvFilter?"":"on"}" data-wvf="">Todos</button>${P.map(([id])=>`<button class="wvp ${wvFilter===id?"on":""}" data-wvf="${id}">${av(id)}</button>`).join("")}</div>
-  ${body||`<p class="empty">Nenhum voto encontrado.</p>`}`;
-}
-function openWho(){let o=document.getElementById("who");if(!o){o=document.createElement("div");o.id="who";o.setAttribute("role","dialog");document.body.appendChild(o);
-  o.addEventListener("click",e=>{const b=e.target.closest("[data-wv],[data-wvf]");if(!b)return;if(b.dataset.wv==="x"){o.remove();return}if(b.dataset.wv){wvMode=b.dataset.wv}else{wvFilter=b.dataset.wvf}o.innerHTML=voteLog()})}
-  o.innerHTML=voteLog();o.scrollTop=0}
 /* ===== apresentação ===== */
 const show=document.getElementById("show"),showIn=document.getElementById("showIn");
 document.getElementById("snw").innerHTML=Array.from({length:46},(_,i)=>{const z=3+(i*7)%9;return `<i style="left:${(i*53)%100}%;width:${z}px;height:${z}px;animation-duration:${7+(i*11)%9}s;animation-delay:-${(i*17)%12}s;opacity:${.6+(i%4)*.1}"></i>`}).join("");
@@ -889,7 +868,7 @@ function renderShow(){
   const place=TOPN-n;
   const top=`<div class="shtop"><span>${n<TOPN?`Top ${TOPN} da Tropa · ${place}º lugar`:"Fim da premiação"}</span><span class="shbtns"><button class="shsnd" data-sh="snd" aria-pressed="${sndOn}">${sndOn?"Som ligado":"Som desligado"}</button><button class="shx" data-sh="x">Fechar</button></span></div>`;
   if(!cats.length){showIn.innerHTML=top+`<h2 class="shcat">Carregando…</h2>`+nav;return}
-  if(n>=TOPN){showIn.innerHTML=top+`<div class="closing"><img src="tropa.webp" alt="Os 11 amigos da Tropa DDP"><h2>Feliz Natal, Tropa DDP!</h2><p>11 amigos. Muitas histórias. Nenhuma imparcialidade.</p></div>${leaderboard()}<button class="btn gold" data-sh="who" style="margin:4px 0 10px">Quem votou em quem</button>`+nav;if(replay){confetti();fanfare()}return}
+  if(n>=TOPN){showIn.innerHTML=top+`<div class="closing"><img src="tropa.webp" alt="Os 11 amigos da Tropa DDP"><h2>Feliz Natal, Tropa DDP!</h2><p>11 amigos. Muitas histórias. Nenhuma imparcialidade.</p></div>${leaderboard()}`+nav;if(replay){confetti();fanfare()}return}
   const title=["","O mais votado da Tropa","Segundo mais votado","Terceiro mais votado"][place];
   showIn.innerHTML=top+`<h2 class="shcat">${title}</h2><div id="shBody"></div>`+nav;
   const body=document.getElementById("shBody");
@@ -918,7 +897,6 @@ function renderShow(){
 }
 show.addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(!b)return;const v=b.dataset.sh;
   if(v==="x"){showClosed=true;renderShow();render();return}
-  if(v==="who"){openWho();return}
   if(v==="snd"){sndOn=!sndOn;if(sndOn){ac();fanfare()}b.textContent=sndOn?"Som ligado":"Som desligado";b.setAttribute("aria-pressed",sndOn);return}
   if(me!==ADMIN||!db)return;const to=Math.max(0,Math.min(TOPN,slide+Number(v)));
   safe(()=>db.doc(pth("config/jogo")).set({fase:"resultado",slide:to,t:Date.now()}))});
@@ -952,7 +930,7 @@ document.addEventListener("visibilitychange",walkersTick);
 let vIdx=null,anim=false,needRender=false;
 function firstOpen(){const k=cats.findIndex(c=>!myVote(c.id));return k<0?cats.length:k}
 let kq=-1,kStart=0,kEnd=0,kDur=20,kAuto=true,kKey="",kBusy=-2,kStops=[],kConf=-9,kId="",kNome="",kTotal=0;
-const VER=9;
+const VER=10;
 const kTot=()=>kTotal||cats.length;
 const kCur=()=>kId?{id:kId,nome:kNome||((cats.find(c=>c.id===kId)||{}).nome)||""}:cats[kq];
 const KC=["#AA293C","#1f5fa8","#c9971c","#2f8a5f"];
@@ -1039,7 +1017,7 @@ function resultCards(){
     ${wins.length?`<div class="win">${av(wins[0].id,"av","-win")}<div><b>${esc(wins.map(w=>nm(w.id)).join(" e "))}</b><span>${wins.length>1?"empate no 1º lugar":"levou essa"} · ${wins[0].n} voto${wins[0].n===1?"":"s"}</span></div></div>`:`<p class="empty">Ninguém votou aqui.</p>`}
     <div class="bars">${t.map(x=>`<div class="bar p${x.pos}"><span class="pos">${x.pos}</span><div class="track"><div class="fill" style="width:${Math.max(8,x.n/max*100)}%"></div><div class="nm">${esc(nm(x.id))}</div></div><span class="n">${x.n}</span></div>`).join("")}</div></section>`}).join("");
 }
-function viewRes(){return `<section class="card" style="text-align:center"><h2 style="font:italic 800 clamp(28px,6vw,40px) var(--fs);color:var(--gold2)">A premiação começou!</h2><p class="sub">Acompanhe a cerimônia categoria por categoria.</p><button class="btn gold" id="openShow">Abrir cerimônia</button> <button class="btn ghost" id="openWho">Quem votou em quem</button></section><div class="rgrid">`+resultCards()+`</div>`}
+function viewRes(){return `<section class="card" style="text-align:center"><h2 style="font:italic 800 clamp(28px,6vw,40px) var(--fs);color:var(--gold2)">A premiação começou!</h2><p class="sub">Acompanhe a cerimônia categoria por categoria.</p><button class="btn gold" id="openShow">Abrir cerimônia</button></section><div class="rgrid">`+resultCards()+`</div>`}
 
 function viewAdmin(){
   let b="";
@@ -1048,7 +1026,7 @@ function viewAdmin(){
     b=(kq<0?`<div class="kdur"><span>Tempo por pergunta</span>${[10,15,20,30].map(d=>`<button class="btn ${kDur===d?"gold":"ghost"}" data-kd="${d}">${d}s</button>`).join("")}</div><button class="btn gold wide" id="kStart" ${cats.length?"":"disabled"}>Começar a 1ª pergunta</button>`
      :kq<kTot()?`${ph!=="timeup"?`<button class="btn ghost wide" id="kEndNow">Encerrar tempo agora</button>`:""}<button class="btn gold wide" id="kSkip">${kq+1<kTot()?"Próxima pergunta":"Finalizar votação"}</button><button class="btn ghost wide" id="kRedo">Refazer esta pergunta</button><button class="btn ghost wide" id="kPrev">Voltar uma pergunta</button><button class="btn ghost wide" id="kAuto">Avanço automático: ${kAuto?"ligado":"desligado"}</button>`
      :"")
-    +`<button class="btn wide ${kq>=kTot()?"gold":"ghost"}" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button><button class="btn ghost wide" id="openWho">Quem votou em quem</button>`}
+    +`<button class="btn wide ${kq>=kTot()?"gold":"ghost"}" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`}
   else if(false)b=`<button class="btn wide gold" data-fase="resultado">Revelar resultado</button><button class="btn ghost wide" data-fase="categorias">Voltar para categorias</button><button class="btn ghost wide" id="peek">${adminTab==="peek"?"Esconder parcial":"Ver parcial (só você)"}</button>`;
   else b=`<button class="btn ghost wide" data-fase="votacao">Reabrir votação</button>`;
   b+=`<button class="btn ghost wide" id="reset">${resetArm?"Toque de novo para apagar tudo":"Zerar tudo (novo jogo)"}</button>`;
@@ -1107,7 +1085,6 @@ document.addEventListener("click",e=>{
     if(myVote(cid)!==alvo)safe(()=>db.doc(pth("votos/")+me+"__"+cid).set({eleitor:me,cat:cid,alvo,t:Date.now()}));
     anim=true;setTimeout(()=>{anim=false;if(vIdx===pos)goCard(vIdx+1,1);else render()},420);return}
   if(t.dataset.fase&&me===ADMIN){const f=t.dataset.fase;safe(()=>db.doc(pth("config/jogo")).set(f==="resultado"?{fase:f,slide:0,t:Date.now()}:f==="votacao"?{fase:f,q:-1,qDur:kDur,qTotal:cats.length,v:VER,t:Date.now()}:{fase:f,t:Date.now()}));return}
-  if(t.id==="openWho"){openWho();return}
   if(t.id==="openShow"){showClosed=false;showKey="";render();return}
   if(t.id==="peek"){adminTab=adminTab==="peek"?"":"peek";render();return}
   if(t.id==="reset"&&me===ADMIN){
